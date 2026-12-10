@@ -74,7 +74,7 @@ export default function ChatPage() {
                   title: sessionTitle,
                   messages: [],
                 };
-              } else if (s.session_id && updated[s.session_id] && updated[s.session_id].title.startsWith("Session ")) {
+              } else if (s.session_id && updated[s.session_id] && (updated[s.session_id].title || "").startsWith("Session ")) {
                 changed = true;
                 updated[s.session_id].title = sessionTitle;
               }
@@ -104,7 +104,7 @@ export default function ChatPage() {
       ? chats[currentChatId].messages
       : [];
 
-  const handleSend = async (textToSend, attachedFile = null, language = null) => {
+  const handleSend = async (textToSend, attachedFile = null, language = null, voiceMode = false) => {
     const messageText = typeof textToSend === "string" ? textToSend : input;
     
     if (!messageText.trim() && !attachedFile) return;
@@ -154,7 +154,7 @@ export default function ChatPage() {
 
     // 2. Send to API backend (passing matching arguments)
     try {
-      const response = await sendMessage(messageText, activeId, language);
+      const response = await sendMessage(messageText, activeId, language, voiceMode);
 
       const botReplyText =
         response.response ||

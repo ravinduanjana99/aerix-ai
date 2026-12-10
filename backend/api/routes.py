@@ -69,6 +69,7 @@ def chat(req: ChatRequest):
         context=context,
         history=history_messages,
         language=req.language,
+        voice_mode=req.voice_mode,
     )
 
     # 4. Save User Message to Storage
@@ -76,7 +77,10 @@ def chat(req: ChatRequest):
 
     # 5. Generate LLM Reply
     try:
-        reply = call_groq_with_fallback(llm_messages)
+        reply = call_groq_with_fallback(
+            llm_messages,
+            max_tokens=220 if req.voice_mode else 1200,
+        )
     except Exception as e:
         print(f"[Chat] Groq completion failed: {e}")
         reply = (
@@ -182,10 +186,12 @@ async def speak_text(
             gender=target_gender,
             speed=target_speed
         )
+        media_type = "audio/wav" if audio_bytes[:4] == b"RIFF" else "audio/mpeg"
+        filename = "speech.wav" if media_type == "audio/wav" else "speech.mp3"
         return StreamingResponse(
             io.BytesIO(audio_bytes),
-            media_type="audio/mpeg",
-            headers={"Content-Disposition": "inline; filename=speech.mp3"}
+            media_type=media_type,
+            headers={"Content-Disposition": f"inline; filename={filename}"}
         )
     except Exception as e:
         print(f"[TTS Error] {e}")

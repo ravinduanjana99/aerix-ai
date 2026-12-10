@@ -14,24 +14,22 @@
   display: flex !important;
   flex-direction: column !important;
   gap: 10px !important;
-  background: #121216 !important;
-  border: 1px solid rgba(255, 255, 255, 0.1) !important;
-  border-radius: 20px !important;
-  padding: 10px 16px !important;
+  background: var(--surface-elevated) !important;
+  border: 1px solid var(--border-hairline) !important;
+  border-radius: 12px !important;
+  padding: 10px 14px !important;
   width: 100% !important;
   box-sizing: border-box !important;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
 .input-container:hover {
-  border-color: rgba(255, 255, 255, 0.16) !important;
+  border-color: var(--border-hover) !important;
 }
 
 .input-container:focus-within {
-  border-color: rgba(255, 51, 68, 0.45) !important;
-  box-shadow: 0 0 0 1px rgba(255, 51, 68, 0.2), 0 8px 24px rgba(0, 0, 0, 0.5) !important;
-  background: #141419 !important;
+  border-color: var(--brand-red-border) !important;
+  background: var(--surface-elevated) !important;
 }
 
 /* -------------------------------------------------- */

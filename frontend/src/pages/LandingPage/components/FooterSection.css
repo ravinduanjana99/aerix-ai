@@ -8,8 +8,8 @@
   width: 100%;
   max-width: 1200px;
   margin: 0 auto;
-  padding: 60px 20px 40px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 48px 20px 36px;
+  border-top: 1px solid var(--border-hairline);
   position: relative;
   z-index: 10;
 }
@@ -17,11 +17,10 @@
 /* Footer Logo Styling */
 .footer-logo {
   font-family: var(--font-audiowide);
-  font-size: 2rem;
+  font-size: 1.6rem;
   font-weight: 400;
   color: var(--brand-red);
-  text-shadow: 0 0 20px rgba(255, 51, 68, 0.45);
-  margin-bottom: 20px;
+  margin-bottom: 16px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -30,7 +29,7 @@
 
 .footer-logo span {
   font-family: var(--font-audiowide);
-  font-size: 2rem;
+  font-size: 1.6rem;
   color: var(--text-light);
   opacity: 0.85;
 }
@@ -38,20 +37,20 @@
 /* Disclaimer Text */
 .disclaimer {
   font-family: var(--font-inter);
-  max-width: 680px;
+  max-width: 640px;
   width: 100%;
-  font-size: 13px;
-  line-height: 1.65;
+  font-size: 12.5px;
+  line-height: 1.6;
   color: var(--text-dim);
-  font-weight: 350;
-  margin: 0 auto 32px auto;
+  font-weight: 400;
+  margin: 0 auto 24px auto;
   text-align: center;
 }
 
 /* Status Badges Row */
 .status-badges {
   display: flex;
-  gap: 12px;
+  gap: 8px;
   flex-wrap: wrap;
   justify-content: center;
   align-items: center;
@@ -60,20 +59,19 @@
 
 .badge {
   font-family: var(--font-inter);
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   font-weight: 500;
-  letter-spacing: 0.5px;
-  color: var(--brand-red-light);
-  background: var(--brand-red-subtle);
-  border: 1px solid var(--brand-red-border);
-  padding: 6px 16px;
-  border-radius: 50px;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  background: var(--surface-elevated);
+  border: 1px solid var(--border-hairline);
+  padding: 5px 12px;
+  border-radius: 6px;
   text-transform: uppercase;
-  transition: all 0.25s ease;
+  transition: border-color 0.15s ease, color 0.15s ease;
 }
 
 .badge:hover {
-  background: rgba(255, 51, 68, 0.2);
-  border-color: rgba(255, 51, 68, 0.5);
-  color: #ffffff;
+  border-color: var(--border-hover);
+  color: var(--text-light);
 }

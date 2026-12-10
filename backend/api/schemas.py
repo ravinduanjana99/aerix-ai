@@ -6,6 +6,7 @@ class ChatRequest(BaseModel):
     message: str
     session_id: Optional[str] = None
     language: Optional[str] = None
+    voice_mode: bool = False
 
 
 class ChatResponse(BaseModel):

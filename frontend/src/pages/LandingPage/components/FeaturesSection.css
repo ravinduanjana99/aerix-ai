@@ -1,12 +1,12 @@
 .features-section {
-  margin-bottom: 140px;
+  margin-bottom: 112px;
 }
 
 .section-title {
   font-family: var(--font-inter);
-  font-size: clamp(1.8rem, 3.2vw, 2.5rem);
+  font-size: clamp(1.65rem, 3vw, 2.2rem);
   font-weight: 600;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.02em;
   color: #ffffff;
   text-align: center;
   margin-bottom: 12px;
@@ -16,9 +16,6 @@
   font-family: var(--font-inter);
   font-weight: 600;
   color: #ffffff;
-  background: linear-gradient(135deg, #ffffff 50%, var(--brand-red-light) 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
   display: inline-block;
   margin-bottom: 16px;
 }
@@ -26,65 +23,54 @@
 .features-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 24px;
-  margin-top: 40px;
+  gap: 16px;
+  margin-top: 36px;
 }
 
 .feature-card {
-  background: rgba(18, 14, 20, 0.65);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 20px;
-  padding: 34px 26px;
+  background: var(--surface-elevated);
+  border: 1px solid var(--border-hairline);
+  border-radius: 12px;
+  padding: 28px 24px;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  text-align: center;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
-  transform: translateY(0);
-  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  align-items: flex-start;
+  text-align: left;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
 .feature-card:hover {
-  border-color: var(--brand-red-border);
-  box-shadow: 0 8px 32px rgba(255, 51, 68, 0.18);
-  transform: translateY(-4px);
+  background: var(--surface-hover);
+  border-color: var(--border-hover);
 }
 
 .feature-card h3 {
   font-family: var(--font-inter);
-  font-size: 1.15rem;
+  font-size: 1.05rem;
   font-weight: 500;
   color: #ffffff;
-  margin-bottom: 14px;
+  margin-bottom: 10px;
   letter-spacing: -0.01em;
 }
 
 .card-icon {
-  width: 48px;
-  height: 48px;
+  width: 28px;
+  height: 28px;
   color: var(--brand-red);
-  margin-bottom: 18px;
-  filter: drop-shadow(0 0 12px rgba(255, 51, 68, 0.5));
-  transition: transform 0.3s ease;
-}
-
-.feature-card:hover .card-icon {
-  transform: scale(1.08);
+  margin-bottom: 16px;
 }
 
 .feature-card p {
   font-family: var(--font-inter);
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   line-height: 1.65;
   color: var(--text-muted);
-  font-weight: 350;
+  font-weight: 400;
 }
 
 @media (max-width: 768px) {
   .features-grid {
     grid-template-columns: 1fr;
-    gap: 16px;
+    gap: 12px;
   }
 }

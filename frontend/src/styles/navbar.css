@@ -1,31 +1,27 @@
 nav {
   position: fixed;
-  top: 5px;
-  left: 5px;
-  width: calc(100% - 10px);
+  top: 0;
+  left: 0;
+  width: 100%;
   z-index: 100;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 16px 6vw;
+  padding: 14px 6vw;
   color: var(--text-main);
   font-weight: 400;
   font-family: var(--font-inter);
   box-sizing: border-box;
-  border-radius: 12px;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  background: rgba(5, 3, 6, 0.65);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgba(9, 9, 11, 0.92);
+  border-bottom: 1px solid var(--border-hairline);
 }
 
 nav h2 {
   font-family: var(--font-audiowide);
-  font-size: 1.5rem;
+  font-size: 1.35rem;
   color: var(--brand-red);
   margin: 0;
-  letter-spacing: 0.5px;
-  text-shadow: 0 0 16px rgba(255, 51, 68, 0.4);
+  letter-spacing: 0.4px;
 }
 
 nav h2 span {
@@ -45,52 +41,50 @@ nav a,
   border: none;
   color: var(--text-muted);
   margin-left: 24px;
-  font-size: 14px;
+  font-size: 13.5px;
   font-family: var(--font-inter);
   text-decoration: none;
   cursor: pointer;
   font-weight: 400;
-  transition: color 0.25s ease, text-shadow 0.25s ease;
+  transition: color 0.15s ease;
 }
 
 nav a:hover,
 .nav-btn:hover {
   color: var(--text-light);
-  text-shadow: 0 0 12px rgba(255, 51, 68, 0.5);
 }
 
 .nav-3d-pill {
-  padding: 5px 14px;
-  background: rgba(255, 255, 255, 0.05) !important;
-  border: 1px solid rgba(255, 255, 255, 0.1) !important;
-  border-radius: 20px;
+  padding: 6px 12px;
+  background: transparent !important;
+  border: 1px solid var(--border-hairline) !important;
+  border-radius: 8px;
   color: var(--text-muted) !important;
-  font-size: 13.5px !important;
+  font-size: 13px !important;
   font-weight: 400 !important;
-  transition: all 0.25s ease !important;
+  transition: border-color 0.15s ease, color 0.15s ease !important;
 }
 
 .nav-3d-pill:hover {
-  background: var(--brand-red-subtle) !important;
-  border-color: var(--brand-red-border) !important;
+  background: var(--surface-hover) !important;
+  border-color: var(--border-hover) !important;
   color: var(--text-light) !important;
-  text-shadow: 0 0 12px rgba(255, 51, 68, 0.4) !important;
 }
 
 /* Chat CTA button style */
 .nav-links a[href="/chat"] {
-  background: var(--brand-red-subtle);
-  border: 1px solid var(--brand-red-border);
-  color: var(--text-light);
-  padding: 6px 18px;
-  border-radius: 50px;
-  transition: all 0.25s ease;
+  background: var(--brand-red);
+  border: 1px solid var(--brand-red);
+  color: #ffffff;
+  padding: 6px 14px;
+  border-radius: 8px;
+  font-weight: 500;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
 .nav-links a[href="/chat"]:hover {
-  background: var(--brand-red);
-  border-color: var(--brand-red);
-  box-shadow: 0 0 20px rgba(255, 51, 68, 0.5);
+  background: var(--brand-red-hover);
+  border-color: var(--brand-red-hover);
   color: #ffffff;
 }
 
@@ -161,8 +155,8 @@ nav a:hover,
     height: 100vh;
     width: 70%;
     max-width: 280px;
-    background: #0d090d;
-    border-left: 1px solid rgba(255, 255, 255, 0.08);
+    background: #09090b;
+    border-left: 1px solid var(--border-hairline);
     flex-direction: column;
     justify-content: center;
     align-items: flex-start;

@@ -163,7 +163,7 @@ export default function VoiceAssistantModal({
     const langCode = currentLang.toLowerCase().startsWith("en") ? "en" : "si";
 
     try {
-      const response = await onSendVoiceMessage(textToSubmit, null, langCode);
+      const response = await onSendVoiceMessage(textToSubmit, null, langCode, true);
       const reply = response?.reply || (langCode === "en" ? "I am listening." : "මම සවන් දෙමි.");
       setAiResponse(reply);
       speakResponse(reply, langCode);

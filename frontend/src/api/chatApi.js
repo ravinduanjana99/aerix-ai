@@ -2,13 +2,16 @@ import axios from "axios";
 
 const API_BASE = process.env.REACT_APP_API_BASE || "http://localhost:8000";
 
-export const sendMessage = async (message, sessionId, language = null) => {
+export const sendMessage = async (message, sessionId, language = null, voiceMode = false) => {
   const payload = {
     message,
     session_id: sessionId,
   };
   if (language) {
     payload.language = language;
+  }
+  if (voiceMode) {
+    payload.voice_mode = true;
   }
   const res = await axios.post(`${API_BASE}/chat`, payload);
   return res.data;

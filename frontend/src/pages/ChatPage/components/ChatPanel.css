@@ -7,7 +7,7 @@
   height: 100vh;
   width: 100%;
   flex: 1;
-  background-color: #000000;
+  background-color: var(--bg-color-dark);
   overflow: hidden;
   position: relative;
 }
@@ -18,10 +18,8 @@
 .chat-header {
   width: 100%;
   height: 56px;
-  background: rgba(0, 0, 0, 0.7);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--bg-color-dark);
+  border-bottom: 1px solid var(--border-hairline);
   display: flex;
   align-items: center;
   flex-shrink: 0;
@@ -45,28 +43,23 @@
 
 .chat-model-indicator {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: 8px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  padding: 5px 12px;
-  border-radius: 50px;
-  transition: all 0.2s ease;
+  padding: 0;
+  background: transparent;
+  border: none;
 }
 
 .chat-model-indicator:hover {
-  background: rgba(255, 255, 255, 0.07);
-  border-color: rgba(255, 255, 255, 0.14);
+  background: transparent;
 }
 
 .status-dot {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
   background-color: #10b981;
-  box-shadow: 0 0 8px rgba(16, 185, 129, 0.6);
   display: inline-block;
-  animation: pulseDot 2s infinite ease-in-out;
 }
 
 @keyframes pulseDot {
@@ -81,18 +74,16 @@
 }
 
 .model-name {
-  font-size: 12.5px;
-  font-weight: 600;
+  font-size: 13.5px;
+  font-weight: 500;
   color: #f4f4f5;
-  letter-spacing: 0.02em;
+  letter-spacing: -0.01em;
 }
 
 .model-tag {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 400;
   color: #71717a;
-  padding-left: 6px;
-  border-left: 1px solid rgba(255, 255, 255, 0.12);
 }
 
 .chat-header-right {
@@ -104,33 +95,32 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  background: var(--brand-red-subtle);
-  color: var(--brand-red-light);
-  border: 1px solid var(--brand-red-border);
-  padding: 5px 14px;
-  border-radius: 50px;
-  font-size: 0.75rem;
+  background: transparent;
+  color: var(--text-muted);
+  border: 1px solid transparent;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 13px;
   font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
   font-family: inherit;
   outline: none;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .voice-badge-icon {
-  color: var(--brand-red-light);
+  color: var(--text-muted);
+  transition: color 0.15s ease;
 }
 
 .voice-assistant-badge:hover {
-  background: var(--brand-red);
+  background: var(--surface-hover);
   color: #ffffff;
-  border-color: var(--brand-red);
-  box-shadow: 0 0 16px rgba(255, 51, 68, 0.4);
 }
 
 .voice-assistant-badge:hover .voice-badge-icon {
-  color: #ffffff;
+  color: var(--brand-red);
 }
 
 /* ================================================== */
@@ -220,7 +210,6 @@
   height: 6px;
   border-radius: 50%;
   background-color: var(--brand-red);
-  box-shadow: 0 0 8px rgba(255, 51, 68, 0.6);
   animation: dotBlink 1.4s infinite ease-in-out;
 }
 

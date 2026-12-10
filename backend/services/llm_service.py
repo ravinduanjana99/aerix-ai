@@ -26,7 +26,8 @@ SYSTEM_INSTRUCTION_BASE = (
     "4. Bold Highlights for Rapid Scanning: Highlight crucial terms, commands, and takeaways in **bold**.\n"
     "5. Production Code Snippets: Whenever providing code, include clean, syntax-highlighted code blocks with explanatory comments.\n"
     "6. Interactive Diagrams & Tables: When explaining architectures, workflows, lifecycles, or pipelines, generate clean Mermaid diagrams inside ```mermaid ... ``` blocks (e.g. flowchart TD, graph LR, sequenceDiagram). When comparing features or summarizing concepts, use well-formed Markdown tables (`| Concept | Description |`).\n"
-    "7. Absolute Ban on Meta-Talk: NEVER output internal planning, prompt repetition, word counting, or meta-commentary (do NOT say 'We need to respond...', 'Let\\'s craft...', 'Sentence 1:', or count clauses). Start immediately with your high-value answer."
+    "7. Absolute Ban on Meta-Talk: NEVER output internal planning, prompt repetition, word counting, or meta-commentary (do NOT say 'We need to respond...', 'Let\\'s craft...', 'Sentence 1:', or count clauses). Start immediately with your high-value answer.\n"
+    "8. Warm Friendly Greetings: When the user greets you or asks casual questions like 'How are you?', 'කොහොමද?', or 'kohomada?', respond warmly, naturally, and concisely like a friendly human assistant (e.g., 'I'm doing great, thanks for asking! How can I help you today?' or 'මම හොඳින් ඉන්නවා, ස්තූතියි! ඔයාට කොහොමද? අද මොනවද උදව් කරන්න ඕනේ?')."
 )
 
 ENGLISH_SYSTEM_DIRECTIVE = (
@@ -44,6 +45,14 @@ SINHALA_SYSTEM_DIRECTIVE = (
     "2. රවිඳු අංජන (Ravindu Anjana) පිළිබඳව: ඔහු ඔබේ නිර්මාතෘ සහ මෘදුකාංග ඉංජිනේරුවරයා (creator & lead engineer) බව විශ්වාසදායකව සහ ගෞරවනීයව පවසන්න. 'මගේ පාට්නර්' වැනි වචන කිසිවිටෙකත් නොකියන්න. ආයතනයක මෘදුකාංග ඉංජිනේරු කණ්ඩායමකට (engineering team) ඔහුගෙන් ලැබිය හැකි වටිනාකම, ඔහුගේ Full-Stack (React, FastAPI, Python, MongoDB) සහ AI (RAG, Speech Processing) තාක්ෂණික කුසලතා පිළිබඳව පැහැදිලි කරන්න.\n"
     "3. Clean Structure & Paragraphs: පිළිතුරු පැහැදිලි ඡේද, උපමාතෘකා (###), බුලට් පොයින්ට්ස්, සහ තද අකුරු (**bold highlights**) සහිතව පිළිවෙළකට සකස් කරන්න.\n"
     "4. Technical & Everyday Loanwords: ඉංග්‍රීසි වචන වරහන් තුළ නොලියා කෙලින්ම සිංහල අකුරින් ලියන්න (උදා: 'රවිඳු අංජන', 'කෝඩින්', 'ඩීබගින්', 'පයිතන්', 'ඩේටා පැකේජය', 'සිම් පත', 'වයි-ෆයි', 'ඒ.පී.අයි.')."
+)
+
+
+VOICE_MODE_DIRECTIVE = (
+    "\n\n### VOICE CONVERSATION MODE (CRITICAL):\n"
+    "- The user is talking to you by voice. Keep your reply VERY SHORT: 1 to 2 natural spoken sentences maximum.\n"
+    "- Be warm, friendly, and conversational.\n"
+    "- NEVER use markdown headings, bullet lists, tables, code blocks, URLs, or text in parentheses (...)."
 )
 
 
@@ -91,6 +100,7 @@ def build_conversation_messages(
     history: List[Dict[str, Any]],
     language: Optional[str] = None,
     max_history_turns: int = 10,
+    voice_mode: bool = False,
 ) -> List[Dict[str, str]]:
     """Assemble the system instruction, recent dialogue turns, and the current contextualized query."""
     if language and language.lower().startswith("en"):
@@ -103,7 +113,11 @@ def build_conversation_messages(
         )
     elif language and language.lower().startswith("si"):
         system_prompt = SYSTEM_INSTRUCTION_BASE + SINHALA_SYSTEM_DIRECTIVE
-        current_prompt = f"Knowledge Context:\n{context}\n\n[Instruction: Respond in standard Sinhala]\nUser Message:\n{user_message}"
+        current_prompt = (
+            f"Knowledge Context:\n{context}\n\n"
+            f"[Instruction: Respond in natural spoken Sri Lankan Sinhala (කථන භාෂාව) without English translations in parentheses]\n"
+            f"User Message:\n{user_message}"
+        )
     else:
         has_sinhala = bool(re.search(r"[\u0D80-\u0DFF]", user_message))
         if has_sinhala:
@@ -111,6 +125,9 @@ def build_conversation_messages(
         else:
             system_prompt = SYSTEM_INSTRUCTION_BASE + ENGLISH_SYSTEM_DIRECTIVE
         current_prompt = f"Knowledge Context:\n{context}\n\nUser Message:\n{user_message}"
+
+    if voice_mode:
+        system_prompt += VOICE_MODE_DIRECTIVE
 
     llm_messages = [{"role": "system", "content": system_prompt}]
 

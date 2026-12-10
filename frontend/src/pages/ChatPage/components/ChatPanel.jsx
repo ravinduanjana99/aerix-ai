@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
-import { Menu, Sparkles } from "lucide-react";
+import { Menu, Mic } from "lucide-react";
 import MessageItem from "./MessageItem";
 import ChatInput from "./ChatInput";
 import WelcomeView from "./WelcomeView";
@@ -42,7 +42,6 @@ export default function ChatPanel({
               <Menu size={18} />
             </button>
             <div className="chat-model-indicator">
-              <span className="status-dot"></span>
               <span className="model-name">AERIX 2.0</span>
               <span className="model-tag">Groq · Sinhala RAG</span>
             </div>
@@ -58,8 +57,8 @@ export default function ChatPanel({
               }}
               title="Open Voice Assistant (New Chat)"
             >
-              <Sparkles size={13} className="voice-badge-icon" />
-              <span>Voice Assistant</span>
+              <Mic size={14} className="voice-badge-icon" />
+              <span>Voice</span>
             </button>
           </div>
         </div>

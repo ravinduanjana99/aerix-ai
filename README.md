@@ -20,8 +20,11 @@ AERIX solves this by giving users a **real teacher's experience** in both **Sinh
 ### 1. Bilingual Voice Teacher (Sinhala & English)
 * **Hands-Free Learning**: Talk directly to AERIX using your microphone with an interactive audio frequency visualizer.
 * **Natural Voices per Language**:
-  * **English**: Powered by **ElevenLabs** (`eleven_flash_v2_5`) for warm, expressive, teacher-like speech (with Microsoft Neural fallback).
-  * **Sinhala (සිංහල)**: Powered by **Microsoft Neural Voices** (`si-LK-ThiliniNeural` / `si-LK-SameeraNeural` via `edge-tts`) paired with a custom Sinhala phonetic loanword dictionary so technical terms and names are pronounced clearly.
+  * **English**: Powered by **ElevenLabs** (`eleven_flash_v2_5`) for warm, expressive, teacher-like speech (with Microsoft Neural `edge-tts` and `gTTS` fallback).
+  * **Sinhala (සිංහල)**: Powered by **Google Gemini TTS** (`gemini-3.8-flash-tts` → `gemini-3.8-flash-lite-tts` returning `audio/wav`) for natural spoken Sri Lankan Sinhala, with automatic fallback to **Microsoft Neural Voices** (`si-LK-ThiliniNeural` / `si-LK-SameeraNeural` via `edge-tts`) and `gTTS`.
+* **Conversational Voice Mode & Clean Speech**:
+  * Voice chats automatically enable `voice_mode` for concise, friendly 1–2 sentence responses.
+  * Both the Voice modal and per-message **Listen** button route through `/voice/speak`, stripping bracketed text `(...)` / `[...]`, Mermaid diagrams, tables, and markdown clutter before synthesis.
 * **Clean Voice Sessions**: Each time you open the Voice Assistant, it starts in a fresh, dedicated chat session so your voice conversations stay organized.
 
 ### 2. Coding & Visual Learning Assistant
@@ -31,10 +34,10 @@ AERIX solves this by giving users a **real teacher's experience** in both **Sinh
 * **Multi-Source Knowledge (RAG + Live Search)**: Grounds answers in local documentation (**FAISS** vector search with `all-MiniLM-L6-v2`), **DuckDuckGo** live web search, and **Wikipedia** using **Groq** LLMs with automatic model fallback.
 
 ### 3. In-Browser 3D Modeling Studio (Three.js / WebGL)
-* **Text-to-3D Generation**: Describe any 3D object in plain English and generate procedural Three.js scenes via **Gemini (`gemini-3.5-flash-lite`)** with automatic Groq fallback.
+* **Text-to-3D Generation**: Describe any 3D object in plain English and generate procedural Three.js scenes via **Gemini (`gemini-3.5-flash-lite` / `gemini-3.8-flash`)** with automatic Groq fallback.
 * **Side-by-Side Code View**: View and copy the live Three.js script right next to the interactive 3D viewport without blocking the model.
 * **GLB Import & Export**: Drag and drop `.glb` / `.gltf` models directly onto the canvas (with automatic camera centering) or export generated scenes as `.glb` files.
-* **Studio Lighting & Framing**: Built-in 3-point + hemisphere studio lighting rig, cyber ground grid, and elevated 3/4 camera auto-framing over a crimson-and-black backdrop.
+* **Minimalist Workspace**: Clean matte-dark interface with borderless header actions, 3-point + hemisphere studio lighting rig, and elevated 3/4 camera auto-framing.
 
 ### 4. Resilient Topic-Based Chat Memory
 * Stores multi-turn conversations in **MongoDB Atlas**, automatically naming each session by topic from your first prompt, with an automatic **in-memory fallback** if the database is unreachable.
@@ -51,7 +54,7 @@ flowchart LR
     API --> RAG[FAISS Vector Store]
     API --> Search[DuckDuckGo & Wikipedia]
     API --> LLM[Groq & Gemini APIs]
-    API --> TTS[ElevenLabs & Edge-TTS]
+    API --> TTS[Gemini TTS, ElevenLabs & Edge-TTS]
     API --> DB[(MongoDB Atlas / Memory)]
 ```
 
@@ -101,7 +104,7 @@ aerix-ai/
 | **Frontend** | React 19, React Router 7, Three.js, WebGL, Web Audio API, Mermaid.js, PrismJS, `react-markdown`, `remark-gfm`, Lucide Icons |
 | **Backend** | Python 3.11, FastAPI, Uvicorn, Pydantic, `httpx`, `google-genai`, `groq` |
 | **RAG & Search** | FAISS (`faiss-cpu`), Sentence Transformers (`all-MiniLM-L6-v2`), PyPDF, DuckDuckGo (`ddgs`), Wikipedia |
-| **Voice & Audio** | ElevenLabs (`eleven_flash_v2_5`), Microsoft Neural (`edge-tts`), `gTTS`, Web Speech API |
+| **Voice & Audio** | Google Gemini TTS (`gemini-3.8-flash-tts` / `lite`), ElevenLabs (`eleven_flash_v2_5`), Microsoft Neural (`edge-tts`), `gTTS`, Web Speech API |
 | **Database & DevOps** | MongoDB Atlas (`pymongo`), Docker, Docker Compose, Nginx Alpine |
 
 ---
@@ -134,6 +137,21 @@ docker compose up --build -d
 * **Health Check**: `http://localhost:8000/health`
 
 Stop containers anytime with `docker compose down`.
+
+### Models & API Endpoints
+
+| Task | Models / Engines | Endpoint |
+| :--- | :--- | :--- |
+| **Chat & Reasoning** | Groq (`qwen/qwen3.8-27b`, fallback `openai/gpt-oss-120b`, `20b`) | `POST /chat` |
+| **RAG Embeddings** | `sentence-transformers/all-MiniLM-L6-v2` + FAISS | `POST /chat` |
+| **3D Generation** | Gemini (`gemini-3.5-flash-lite`, `gemini-3.8-flash`) + Groq fallback | `POST /3d/generate` |
+| **Sinhala Voice (TTS)** | Gemini TTS (`gemini-3.8-flash-tts` → `lite`) → `edge-tts` → `gTTS` | `GET / POST /voice/speak` |
+| **English Voice (TTS)** | ElevenLabs (`eleven_flash_v2_5`) → `edge-tts` → `gTTS` | `GET / POST /voice/speak` |
+| **Session Memory** | MongoDB Atlas with automatic in-memory fallback | `GET / DELETE /sessions`, `/history/{id}` |
+
+> **Notes:**
+> - **Gemini TTS Free Tier:** Free-tier keys allow 10 requests/day per TTS model (`gemini-3.8-flash-tts` and `gemini-3.8-flash-lite-tts`). Once exhausted, Sinhala speech automatically falls back to `edge-tts` (`si-LK-ThiliniNeural` / `SameeraNeural`).
+> - **MongoDB Atlas:** Ensure your current IP is allowed in MongoDB Atlas Network Access; otherwise, the backend safely falls back to in-memory storage.
 
 ### 3. Run Locally (Without Docker)
 

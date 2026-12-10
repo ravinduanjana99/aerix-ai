@@ -3,6 +3,7 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import mermaid from "mermaid";
 import Prism from "prismjs";
+import { getSpeechAudioUrl } from "../../../api/chatApi";
 import "prismjs/components/prism-javascript";
 import "prismjs/components/prism-typescript";
 import "prismjs/components/prism-jsx";
@@ -191,6 +192,19 @@ export default function MessageItem({
   const [speaking, setSpeaking] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [editText, setEditText] = useState(text || "");
+  const audioRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current = null;
+      }
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    };
+  }, []);
 
   const handleCopy = async () => {
     const contentToCopy = isEditing ? editText : text;
@@ -208,28 +222,55 @@ export default function MessageItem({
     setReaction((prev) => (prev === type ? null : type));
   };
 
+  const stopSpeaking = () => {
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.currentTime = 0;
+      audioRef.current = null;
+    }
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+    setSpeaking(false);
+  };
+
   const handleSpeak = () => {
-    if (!("speechSynthesis" in window) || !text) return;
+    if (!text) return;
 
     if (speaking) {
-      window.speechSynthesis.cancel();
-      setSpeaking(false);
+      stopSpeaking();
       return;
     }
 
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
-
-    // Check if text contains Sinhala Unicode characters (U+0D80 to U+0DFF)
-    const hasSinhala = /[\u0D80-\u0DFF]/.test(text);
-    utterance.lang = hasSinhala ? "si-LK" : "en-US";
-    utterance.rate = 1.0;
-
-    utterance.onend = () => setSpeaking(false);
-    utterance.onerror = () => setSpeaking(false);
-
+    stopSpeaking();
     setSpeaking(true);
-    window.speechSynthesis.speak(utterance);
+
+    const hasSinhala = /[\u0D80-\u0DFF]/.test(text);
+    const langCode = hasSinhala ? "si" : "en";
+    const audioUrl = getSpeechAudioUrl(text.slice(0, 750), langCode);
+    const audio = new Audio(audioUrl);
+    audioRef.current = audio;
+
+    const fallbackToBrowserSpeech = () => {
+      if (!("speechSynthesis" in window)) {
+        setSpeaking(false);
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = hasSinhala ? "si-LK" : "en-US";
+      utterance.rate = 1.0;
+      utterance.onend = () => setSpeaking(false);
+      utterance.onerror = () => setSpeaking(false);
+      window.speechSynthesis.speak(utterance);
+    };
+
+    audio.onended = () => {
+      audioRef.current = null;
+      setSpeaking(false);
+    };
+    audio.onerror = fallbackToBrowserSpeech;
+    audio.play().catch(fallbackToBrowserSpeech);
   };
 
   const handleSaveEdit = () => {
@@ -453,18 +494,16 @@ export default function MessageItem({
               <ThumbsDown size={13} />
             </button>
 
-            {"speechSynthesis" in window && (
-              <button
-                type="button"
-                className={`action-btn ${speaking ? "active-speaking" : ""}`}
-                onClick={handleSpeak}
-                title={speaking ? "Stop reading" : "Read aloud"}
-                aria-label="Read aloud"
-              >
-                {speaking ? <VolumeX size={13} /> : <Volume2 size={13} />}
-                <span className="action-label">{speaking ? "Stop" : "Listen"}</span>
-              </button>
-            )}
+            <button
+              type="button"
+              className={`action-btn ${speaking ? "active-speaking" : ""}`}
+              onClick={handleSpeak}
+              title={speaking ? "Stop reading" : "Read aloud"}
+              aria-label="Read aloud"
+            >
+              {speaking ? <VolumeX size={13} /> : <Volume2 size={13} />}
+              <span className="action-label">{speaking ? "Stop" : "Listen"}</span>
+            </button>
           </div>
         )}
       </div>

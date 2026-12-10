@@ -6,9 +6,9 @@
   width: 100vw;
   height: 100vh;
   overflow: hidden;
-  background-color: #000000;
+  background-color: var(--bg-color-dark);
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  animation: pageFadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: pageFadeIn 0.25s ease forwards;
 }
 
 /* ================================================== */

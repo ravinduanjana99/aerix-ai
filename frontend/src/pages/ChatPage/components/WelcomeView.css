@@ -61,39 +61,35 @@
 }
 
 .chip-btn {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: var(--text-main);
-  padding: 8px 18px;
-  border-radius: 50px;
+  background: var(--surface-elevated);
+  border: 1px solid var(--border-hairline);
+  color: var(--text-muted);
+  padding: 7px 14px;
+  border-radius: 8px;
   font-size: 0.82rem;
   font-weight: 400;
   font-family: var(--font-inter);
   cursor: pointer;
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
 }
 
 .chip-btn:hover {
-  background: var(--brand-red-subtle);
-  border-color: var(--brand-red-border);
+  background: var(--surface-hover);
+  border-color: var(--border-hover);
   color: #ffffff;
-  box-shadow: 0 0 16px rgba(255, 51, 68, 0.25);
-  transform: translateY(-1px);
 }
 
 .chip-3d-btn {
-  background: rgba(255, 51, 68, 0.08) !important;
-  border-color: rgba(255, 51, 68, 0.28) !important;
-  color: #ff6b7a !important;
+  background: var(--brand-red-subtle) !important;
+  border-color: var(--brand-red-border) !important;
+  color: var(--brand-red-light) !important;
   font-weight: 500 !important;
 }
 
 .chip-3d-btn:hover {
-  background: var(--brand-red-subtle) !important;
-  border-color: var(--brand-red-border) !important;
+  background: var(--brand-red) !important;
+  border-color: var(--brand-red) !important;
   color: #ffffff !important;
-  box-shadow: 0 0 16px rgba(255, 51, 68, 0.25) !important;
 }
 
 .chip-btn:active {

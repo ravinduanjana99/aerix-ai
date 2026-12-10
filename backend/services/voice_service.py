@@ -1,10 +1,18 @@
 import io
 import re
+import wave
 from typing import Optional
 
 import httpx
 
 from core.config import settings
+
+try:
+    from google import genai
+    from google.genai import types as genai_types
+except ImportError:
+    genai = None
+    genai_types = None
 
 try:
     import edge_tts
@@ -22,6 +30,14 @@ ELEVENLABS_VOICES = {
     "male": "JBFqnCBsd6RMkjVDRZzb",
     "warm": "SAz9YHcvj6GT2YYXdXww",
 }
+
+# Gemini TTS Voices for Natural Sinhala Speech
+GEMINI_TTS_VOICES = {
+    "female": "Aoede",
+    "male": "Charon",
+    "warm": "Kore",
+}
+GEMINI_TTS_MODELS = ("gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts")
 
 # Available State-of-the-Art Neural Voices
 VOICES = {
@@ -253,7 +269,7 @@ def inject_natural_breathing_pauses(text: str, is_sinhala: bool = True) -> str:
         processed_clauses = []
         for clause in clauses:
             words = clause.strip().split()
-            if len(words) > 8:
+            if len(words) > 16:
                 mid = len(words) // 2
                 best_split = None
                 for offset in range(0, max(mid - 2, 1)):
@@ -292,13 +308,17 @@ def prepare_text_for_speech(text: str, is_sinhala: bool = True) -> str:
     if not text:
         return ""
 
-    # 1. Strip URLs and email addresses
-    t = re.sub(r"https?://\S+", "", text)
+    # 1. Strip URLs, markdown links, and email addresses
+    t = re.sub(r"\[([^\]]+)\]\(https?://[^)]+\)", r"\1", text)
+    t = re.sub(r"https?://\S+", "", t)
     t = re.sub(r"\S+@\S+", "", t)
 
-    # 2. Handle code blocks and markdown headers
+    # 2. Strip Mermaid diagrams, markdown tables, code blocks, inline backticks, and headers
+    t = re.sub(r"```mermaid[\s\S]*?```", "", t, flags=re.IGNORECASE)
+    t = re.sub(r"^\s*\|.*\|\s*$", "", t, flags=re.MULTILINE)
     code_sub = "කේත කොටසකි." if is_sinhala else "code block."
     t = re.sub(r"```[\s\S]*?```", code_sub, t)
+    t = re.sub(r"`([^`]+)`", r"\1", t)
     t = re.sub(r"#+\s*", "", t)
 
     # 3. Strip bold/italics and turn bold section titles into natural pauses
@@ -308,7 +328,8 @@ def prepare_text_for_speech(text: str, is_sinhala: bool = True) -> str:
     # 4. Clean numbered list markers (1. , 2. ) and bullet points at line starts
     t = re.sub(r"^\s*(\d+[\.\)]|\-|\*|•)\s*", "", t, flags=re.MULTILINE)
 
-    # 5. Clean brackets and format colons to comma pauses
+    # 5. Exclude bracketed/parenthetical content and format colons to comma pauses
+    t = re.sub(r"\([^)]*\)|\[[^\]]*\]|\{[^}]*\}", " ", t)
     t = re.sub(r"[\(\)\[\]\{\}]", " ", t)
     t = re.sub(r":\s*", ", ", t)
 
@@ -362,6 +383,67 @@ def prepare_text_for_speech(text: str, is_sinhala: bool = True) -> str:
     return t
 
 
+def _pcm_to_wav(pcm_bytes: bytes, sample_rate: int = 24000) -> bytes:
+    """Wrap raw 16-bit mono PCM audio in a standard WAV container."""
+    buf = io.BytesIO()
+    with wave.open(buf, "wb") as wf:
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(sample_rate)
+        wf.writeframes(pcm_bytes)
+    return buf.getvalue()
+
+
+async def synthesize_gemini_tts(text: str, gender: str = "female") -> bytes:
+    """Synthesize natural Sinhala speech via Google Gemini TTS."""
+    api_key = settings.GEMINI_API_KEY
+    if not api_key or genai is None or genai_types is None:
+        return b""
+
+    voice_name = GEMINI_TTS_VOICES.get(gender, GEMINI_TTS_VOICES["female"])
+    prompt = f"Speak in a warm, natural, conversational Sri Lankan Sinhala voice:\n{text}"
+    client = genai.Client(api_key=api_key, http_options={"api_version": "v1beta"})
+
+    last_err = None
+    for model_id in GEMINI_TTS_MODELS:
+        try:
+            resp = await client.aio.models.generate_content(
+                model=model_id,
+                contents=prompt,
+                config=genai_types.GenerateContentConfig(
+                    response_modalities=["AUDIO"],
+                    speech_config=genai_types.SpeechConfig(
+                        voice_config=genai_types.VoiceConfig(
+                            prebuilt_voice_config=genai_types.PrebuiltVoiceConfig(
+                                voice_name=voice_name
+                            )
+                        )
+                    ),
+                ),
+            )
+            candidates = getattr(resp, "candidates", None) or []
+            if not candidates or not candidates[0].content or not candidates[0].content.parts:
+                continue
+
+            inline_data = candidates[0].content.parts[0].inline_data
+            if not inline_data or not inline_data.data:
+                continue
+
+            audio_bytes = inline_data.data
+            mime_type = (inline_data.mime_type or "").lower()
+            if audio_bytes[:4] == b"RIFF" or "wav" in mime_type:
+                return audio_bytes
+            return _pcm_to_wav(audio_bytes)
+        except Exception as err:
+            last_err = err
+            print(f"[Gemini TTS] {model_id} failed: {err}")
+            continue
+
+    if last_err:
+        raise last_err
+    return b""
+
+
 async def synthesize_elevenlabs(text: str, voice_id: str) -> bytes:
     """Synthesize English speech via ElevenLabs low-latency API."""
     api_key = settings.ELEVENLABS_API_KEY
@@ -401,7 +483,7 @@ async def synthesize_speech(
     """
     Synthesizes speech using hybrid neural routing:
     - English: ElevenLabs (eleven_flash_v2_5) primary, falling back to Microsoft Neural (edge-tts) -> gTTS.
-    - Sinhala: Microsoft Neural (si-LK-ThiliniNeural / SameeraNeural) primary -> gTTS.
+    - Sinhala: Google Gemini TTS primary, falling back to Microsoft Neural (edge-tts) -> gTTS.
     """
     # Strict language determination:
     # If lang is explicitly requested as English ('en', 'en-US', etc.) -> English voice model.
@@ -422,8 +504,14 @@ async def synthesize_speech(
     if not cleaned_text:
         cleaned_text = text[:100]
 
-    # Limit maximum characters for conversational responsiveness
-    spoken_chunk = cleaned_text[:750]
+    # Limit maximum characters cleanly at a sentence boundary for concise, natural speech
+    max_chars = 420
+    if len(cleaned_text) > max_chars:
+        snippet = cleaned_text[:max_chars]
+        last_end = max(snippet.rfind("."), snippet.rfind("!"), snippet.rfind("?"), snippet.rfind("։"))
+        spoken_chunk = snippet[: last_end + 1].strip() if last_end > 60 else snippet.rsplit(" ", 1)[0].strip()
+    else:
+        spoken_chunk = cleaned_text
 
     gender_key = "male" if gender.lower() == "male" else ("warm" if gender.lower() == "warm" else "female")
 
@@ -437,6 +525,15 @@ async def synthesize_speech(
         except Exception as err:
             print(f"[ElevenLabs Voice Service] Falling back to edge-tts: {err}")
 
+    # 1b. Primary for Sinhala: Google Gemini TTS (natural conversational prosody)
+    if is_sinhala and settings.GEMINI_API_KEY:
+        try:
+            audio_bytes = await synthesize_gemini_tts(spoken_chunk, gender_key)
+            if audio_bytes:
+                return audio_bytes
+        except Exception as err:
+            print(f"[Gemini Voice Service] Falling back to edge-tts: {err}")
+
     voice = VOICES[lang_key].get(gender_key, VOICES[lang_key]["female"])
 
     # Natural Native Tone & Pitch Calibration:
@@ -444,9 +541,9 @@ async def synthesize_speech(
     # +1Hz for English gives Aria an engaging, articulate explanatory tone
     pitch = "+0Hz" if is_sinhala else "+1Hz"
 
-    # Calibrated tempo: natural, articulate native cadence (-6% for Sinhala, +0% for English)
+    # Calibrated tempo: natural, articulate native cadence (+0% for both Sinhala and English)
     if not speed:
-        rate = "-6%" if is_sinhala else "+0%"
+        rate = "+0%"
     else:
         rate = speed
 

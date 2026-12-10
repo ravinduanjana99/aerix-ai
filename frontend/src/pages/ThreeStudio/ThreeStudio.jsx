@@ -91,13 +91,8 @@ const ThreeStudio = () => {
             <h2 className="studio-brand-logo">
               AERIX<span>.ai</span>
             </h2>
-
-            {/* Model/Status Indicator matching ChatPanel.jsx */}
-            <div className="chat-model-indicator studio-indicator">
-              <span className="status-dot"></span>
-              <span className="model-name">AERIX 3D Studio</span>
-              <span className="model-tag">WebGL 2.0</span>
-            </div>
+            <span className="studio-header-divider">/</span>
+            <span className="studio-header-subtitle">3D Studio</span>
           </div>
 
           <div className="header-actions-section">
