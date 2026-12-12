@@ -26,8 +26,8 @@ RUN pip install --no-cache-dir --upgrade pip && \
 # 7. Copy remaining application source code
 COPY . .
 
-# 8. Expose FastAPI default port
+# 8. Expose FastAPI default port (override with PORT env var on Hugging Face Spaces / cloud)
 EXPOSE 8000
 
 # 9. Launch FastAPI application with Uvicorn
-CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["sh", "-c", "uvicorn app:app --host 0.0.0.0 --port ${PORT:-8000}"]
