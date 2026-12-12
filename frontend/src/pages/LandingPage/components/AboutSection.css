@@ -29,3 +29,18 @@
 .about-content p {
   margin: 0;
 }
+
+@media (max-width: 768px) {
+  .about-section {
+    margin-bottom: 64px;
+  }
+
+  .about-section .section-title {
+    margin-bottom: 18px;
+  }
+
+  .about-content {
+    font-size: 0.96rem;
+    gap: 14px;
+  }
+}

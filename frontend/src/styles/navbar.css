@@ -172,8 +172,16 @@ nav a:hover,
 
   nav a,
   .nav-btn {
-    margin: 12px 0;
-    font-size: 16px;
+    margin: 10px 0;
+    font-size: 15px;
+    width: 100%;
+    text-align: left;
+  }
+
+  .nav-3d-pill,
+  .nav-links a[href="/chat"] {
+    text-align: center;
+    padding: 10px 16px !important;
   }
 
   .nav-overlay {

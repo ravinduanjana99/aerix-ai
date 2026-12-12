@@ -69,8 +69,17 @@
 }
 
 @media (max-width: 768px) {
+  .features-section {
+    margin-bottom: 64px;
+  }
+
   .features-grid {
     grid-template-columns: 1fr;
     gap: 12px;
+    margin-top: 24px;
+  }
+
+  .feature-card {
+    padding: 22px 18px;
   }
 }

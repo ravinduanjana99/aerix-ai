@@ -202,3 +202,19 @@ img.send-icon {
   display: block !important;
   object-fit: contain !important;
 }
+
+@media (max-width: 480px) {
+  .input-container {
+    padding: 8px 10px !important;
+    border-radius: 10px !important;
+  }
+
+  .input-row {
+    gap: 8px !important;
+  }
+
+  .chat-input-field {
+    font-size: 14px !important;
+    min-width: 0;
+  }
+}

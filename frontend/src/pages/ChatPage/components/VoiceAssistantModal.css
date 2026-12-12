@@ -611,3 +611,17 @@
   background: rgba(255, 255, 255, 0.12);
   border-color: rgba(255, 255, 255, 0.2);
 }
+
+@media (max-width: 480px), (max-height: 680px) {
+  .voice-modal-card {
+    min-height: 360px;
+    max-height: 92dvh;
+    padding: 16px;
+    border-radius: 14px;
+    overflow-y: auto;
+  }
+
+  .voice-brand-logo {
+    font-size: 0.9rem;
+  }
+}

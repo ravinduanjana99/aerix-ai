@@ -23,8 +23,9 @@
   margin-bottom: 16px;
   letter-spacing: -0.015em;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   justify-content: center;
 }
 
@@ -65,4 +66,20 @@
   font-weight: 400;
   color: var(--text-dim);
   letter-spacing: 0.01em;
+}
+
+@media (max-width: 768px) {
+  .hero-section {
+    margin-bottom: 64px;
+  }
+
+  .hero-description {
+    font-size: 0.96rem;
+    margin-bottom: 24px;
+  }
+
+  .primary-btn {
+    width: 100%;
+    max-width: 280px;
+  }
 }

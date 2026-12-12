@@ -754,3 +754,21 @@
   color: #52525b;
   cursor: not-allowed;
 }
+
+@media (max-width: 768px) {
+  .user-wrapper {
+    max-width: 90%;
+  }
+
+  .bot-wrapper,
+  .bot-bubble,
+  .gemini-table-wrapper,
+  .mermaid-diagram-card {
+    max-width: 100%;
+  }
+
+  .message-actions {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+}

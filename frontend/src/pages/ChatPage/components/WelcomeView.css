@@ -120,15 +120,42 @@
 /* ================================================== */
 @media (max-width: 768px) {
   .welcome-title {
-    font-size: 2rem;
+    font-size: 1.85rem;
   }
 
   .welcome-subtitle {
-    font-size: 0.92rem;
+    font-size: 0.9rem;
   }
 
   .welcome-container {
-    padding: 0 16px 60px 16px;
+    padding: 16px 16px 24px 16px;
+  }
+
+  .prompt-chips {
+    gap: 8px;
+  }
+
+  .chip-btn {
+    padding: 6px 12px;
+    font-size: 0.78rem;
+  }
+
+  .welcome-disclaimer {
+    position: relative;
+    bottom: auto;
+    margin-top: 24px;
+  }
+}
+
+@media (max-height: 680px) {
+  .welcome-container {
+    padding-bottom: 16px;
+  }
+
+  .welcome-disclaimer {
+    position: relative;
+    bottom: auto;
+    margin-top: 20px;
   }
 }
 

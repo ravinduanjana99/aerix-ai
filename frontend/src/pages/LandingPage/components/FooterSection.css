@@ -75,3 +75,14 @@
   border-color: var(--border-hover);
   color: var(--text-light);
 }
+
+@media (max-width: 768px) {
+  .footer-section {
+    padding: 36px 16px 28px;
+  }
+
+  .footer-logo,
+  .footer-logo span {
+    font-size: 1.4rem;
+  }
+}
