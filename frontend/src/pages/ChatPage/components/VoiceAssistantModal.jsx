@@ -383,7 +383,7 @@ export default function VoiceAssistantModal({
       setStatus("error");
       setErrorMessage("Could not activate microphone.");
     }
-  }, [language, isMuted, status, stopAudio, stopRecognition, startAudioVisualizer, submitQuery]);
+  }, [language, isMuted, stopAudio, stopRecognition, startAudioVisualizer, submitQuery]);
 
   // Toggle Mute / Mic
   const handleToggleMute = () => {
