@@ -44,15 +44,30 @@ export default function VoiceAssistantModal({
   const micStreamRef = useRef(null);
   const animationFrameRef = useRef(null);
 
-  // Stop any active audio playback
+  // Stop any active audio playback (keep unlocked Audio instance reusable on mobile)
   const stopAudio = useCallback(() => {
     if (audioPlayerRef.current) {
       audioPlayerRef.current.pause();
-      audioPlayerRef.current.currentTime = 0;
-      audioPlayerRef.current = null;
+      try {
+        audioPlayerRef.current.currentTime = 0;
+      } catch (e) {}
     }
     if ("speechSynthesis" in window) {
       window.speechSynthesis.cancel();
+    }
+  }, []);
+
+  const unlockAudio = useCallback(() => {
+    if (!audioPlayerRef.current) {
+      audioPlayerRef.current = new Audio();
+    }
+    const audio = audioPlayerRef.current;
+    if (!audio.src) {
+      audio.src = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
+      audio.play().then(() => {
+        audio.pause();
+        audio.currentTime = 0;
+      }).catch(() => {});
     }
   }, []);
 
@@ -74,9 +89,11 @@ export default function VoiceAssistantModal({
     setFrequencyBars([4, 4, 4, 4, 4, 4, 4]);
   }, []);
 
-  // Start Real Microphone Web Audio Analyser
+  // Start Real Microphone Web Audio Analyser (skipped on mobile to avoid mic conflict with SpeechRecognition)
   const startAudioVisualizer = useCallback(async () => {
     stopAudioVisualizer();
+    const isMobileDevice = /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    if (isMobileDevice) return;
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       micStreamRef.current = stream;
@@ -187,8 +204,9 @@ export default function VoiceAssistantModal({
     const langCode = currentLang.toLowerCase().startsWith("en") ? "en" : "si";
     const audioUrl = getSpeechAudioUrl(text, langCode);
 
-    const audio = new Audio(audioUrl);
+    const audio = audioPlayerRef.current || new Audio();
     audioPlayerRef.current = audio;
+    audio.src = audioUrl;
 
     audio.onplay = () => {
       setStatus("speaking");
@@ -270,8 +288,9 @@ export default function VoiceAssistantModal({
       stopRecognition();
 
       const recognition = new SpeechRecognition();
+      const isMobileDevice = /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
       recognition.lang = activeLang;
-      recognition.continuous = true;
+      recognition.continuous = !isMobileDevice;
       recognition.interimResults = true;
       recognition.maxAlternatives = 1;
 
@@ -354,6 +373,7 @@ export default function VoiceAssistantModal({
 
   // Toggle Mute / Mic
   const handleToggleMute = () => {
+    unlockAudio();
     if (isMuted) {
       setIsMuted(false);
       startListening(languageRef.current);
@@ -368,6 +388,7 @@ export default function VoiceAssistantModal({
 
   // Switch Language (Sinhala <-> English)
   const setVoiceLanguage = (newLang) => {
+    unlockAudio();
     if (newLang === languageRef.current && newLang === language) return;
     languageRef.current = newLang;
     setLanguage(newLang);
@@ -430,7 +451,7 @@ export default function VoiceAssistantModal({
     <div className="voice-modal-backdrop" onClick={handleClose}>
       <div 
         className="voice-modal-card" 
-        onClick={(e) => e.stopPropagation()}
+        onClick={(e) => { e.stopPropagation(); unlockAudio(); }}
       >
         {/* Minimalist Top Bar */}
         <div className="voice-modal-header">
