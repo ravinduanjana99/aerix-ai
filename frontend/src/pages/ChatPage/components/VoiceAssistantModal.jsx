@@ -26,6 +26,7 @@ export default function VoiceAssistantModal({
   const [interimText, setInterimText] = useState("");
   const [aiResponse, setAiResponse] = useState("");
   const [isMuted, setIsMuted] = useState(false);
+  const [audioBlocked, setAudioBlocked] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [volumeLevel, setVolumeLevel] = useState(0); // 0 to 100
   const [frequencyBars, setFrequencyBars] = useState([4, 4, 4, 4, 4, 4, 4]);
@@ -206,9 +207,14 @@ export default function VoiceAssistantModal({
 
     const audio = audioPlayerRef.current || new Audio();
     audioPlayerRef.current = audio;
+    audio.preload = "auto";
+    audio.playsInline = true;
     audio.src = audioUrl;
+    audio.load();
+    setAudioBlocked(false);
 
     audio.onplay = () => {
+      setAudioBlocked(false);
       setStatus("speaking");
     };
 
@@ -249,7 +255,13 @@ export default function VoiceAssistantModal({
       }
     };
 
-    audio.play().catch(() => {
+    audio.play().catch((err) => {
+      console.warn("[Voice Assistant] Audio playback blocked or failed:", err);
+      if (err && err.name === "NotAllowedError") {
+        setAudioBlocked(true);
+        setStatus("idle");
+        return;
+      }
       if ("speechSynthesis" in window) {
         const utterance = new SpeechSynthesisUtterance(text);
         utterance.lang = langCode === "en" ? "en-US" : "si-LK";
@@ -262,6 +274,8 @@ export default function VoiceAssistantModal({
           }
         };
         window.speechSynthesis.speak(utterance);
+      } else {
+        setStatus("idle");
       }
     });
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -348,12 +362,12 @@ export default function VoiceAssistantModal({
       };
 
       recognition.onend = () => {
-        if (currentSpokenTextRef.current.trim() && status === "listening") {
+        if (currentSpokenTextRef.current.trim() && isListeningRef.current) {
           submitQuery(currentSpokenTextRef.current, languageRef.current);
           return;
         }
 
-        if (isListeningRef.current && shouldContinueLoopRef.current && !isMuted && status === "listening") {
+        if (isListeningRef.current && shouldContinueLoopRef.current && !isMuted) {
           try {
             recognition.start();
           } catch (e) {
@@ -556,6 +570,18 @@ export default function VoiceAssistantModal({
               <span className="red-dot-pulse"></span>
               {language.startsWith("en") ? "Thinking..." : "සිතමින් පවතී..."}
             </div>
+          ) : audioBlocked && audioPlayerRef.current ? (
+            <button
+              type="button"
+              className="voice-interrupt-btn"
+              onClick={() => {
+                setAudioBlocked(false);
+                setStatus("speaking");
+                audioPlayerRef.current?.play().catch(() => setStatus("idle"));
+              }}
+            >
+              <span>Tap to Play Voice</span>
+            </button>
           ) : status === "speaking" ? (
             <div className="voice-response-text">
               <div className="voice-markdown-content">
