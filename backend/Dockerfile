@@ -4,7 +4,8 @@ FROM python:3.11-slim
 # 2. Set environment variables
 # Prevents Python from writing .pyc files & flushes output immediately to logs
 ENV PYTHONDONTWRITEBYTECODE=1 \
-    PYTHONUNBUFFERED=1
+    PYTHONUNBUFFERED=1 \
+    HF_HOME=/tmp/hf_cache
 
 # 3. Set working directory inside container
 WORKDIR /app
@@ -26,8 +27,8 @@ RUN pip install --no-cache-dir --upgrade pip && \
 # 7. Copy remaining application source code
 COPY . .
 
-# 8. Expose FastAPI default port (override with PORT env var on Hugging Face Spaces / cloud)
+# 8. Expose FastAPI default port
 EXPOSE 8000
 
 # 9. Launch FastAPI application with Uvicorn
-CMD ["sh", "-c", "uvicorn app:app --host 0.0.0.0 --port ${PORT:-8000}"]
+CMD ["sh", "-c", "uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000"]
