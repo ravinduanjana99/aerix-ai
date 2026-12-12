@@ -44,10 +44,16 @@ class ResilientStorage:
             else:
                 print("[Storage] No MONGODB_URI configured. Using in-memory session storage.")
 
-    def create_session(self, session_id: Optional[str] = None, topic: Optional[str] = None) -> str:
+    def create_session(
+        self,
+        session_id: Optional[str] = None,
+        topic: Optional[str] = None,
+        client_id: Optional[str] = None,
+    ) -> str:
         sid = session_id.strip() if session_id and session_id.strip() else str(uuid.uuid4())
         session_doc = {
             "session_id": sid,
+            "client_id": client_id,
             "topic": topic or "New Chat",
             "title": topic or "New Chat",
             "messages": [],
@@ -67,7 +73,13 @@ class ResilientStorage:
             self.memory_store[sid] = session_doc
         return sid
 
-    def save_message(self, session_id: str, role: str, content: str):
+    def save_message(
+        self,
+        session_id: str,
+        role: str,
+        content: str,
+        client_id: Optional[str] = None,
+    ):
         msg = {
             "role": role,
             "content": content,
@@ -77,7 +89,7 @@ class ResilientStorage:
         # Topic extraction on first user prompt
         topic_update = {}
         if role == "user":
-            existing = self.get_session(session_id)
+            existing = self.get_session(session_id, client_id=client_id)
             if not existing or not existing.get("topic") or existing.get("topic") == "New Chat":
                 # Clean up prompt into an articulate title
                 raw_line = content.split("\n")[0].strip()
@@ -89,18 +101,16 @@ class ResilientStorage:
 
         if self.is_mongo and self.chat_collection is not None:
             try:
-                update_query: Dict[str, Any] = {"$push": {"messages": msg}}
+                update_query: Dict[str, Any] = {
+                    "$push": {"messages": msg},
+                    "$setOnInsert": {
+                        "session_id": session_id,
+                        "client_id": client_id,
+                        "created_at": datetime.utcnow(),
+                    },
+                }
                 if topic_update:
                     update_query["$set"] = topic_update
-                    update_query["$setOnInsert"] = {
-                        "session_id": session_id,
-                        "created_at": datetime.utcnow(),
-                    }
-                else:
-                    update_query["$setOnInsert"] = {
-                        "session_id": session_id,
-                        "created_at": datetime.utcnow(),
-                    }
 
                 self.chat_collection.update_one(
                     {"session_id": session_id},
@@ -114,6 +124,7 @@ class ResilientStorage:
         if session_id not in self.memory_store:
             self.memory_store[session_id] = {
                 "session_id": session_id,
+                "client_id": client_id,
                 "topic": topic_update.get("topic", "New Chat"),
                 "title": topic_update.get("title", "New Chat"),
                 "messages": [],
@@ -125,50 +136,76 @@ class ResilientStorage:
 
         self.memory_store[session_id]["messages"].append(msg)
 
-    def get_session(self, session_id: str) -> Optional[Dict[str, Any]]:
+    def get_session(
+        self, session_id: str, client_id: Optional[str] = None
+    ) -> Optional[Dict[str, Any]]:
+        query: Dict[str, Any] = {"session_id": session_id}
+        if client_id:
+            query["client_id"] = client_id
+
         if self.is_mongo and self.chat_collection is not None:
             try:
-                doc = self.chat_collection.find_one({"session_id": session_id}, {"_id": 0})
+                doc = self.chat_collection.find_one(query, {"_id": 0})
                 if doc:
                     return doc
             except Exception as e:
                 print(f"[Storage] Warning: MongoDB get session failed: {e}")
 
-        return self.memory_store.get(session_id)
+        doc = self.memory_store.get(session_id)
+        if doc and client_id and doc.get("client_id") != client_id:
+            return None
+        return doc
 
-    def delete_session(self, session_id: str) -> bool:
+    def delete_session(self, session_id: str, client_id: Optional[str] = None) -> bool:
         deleted = False
+        query: Dict[str, Any] = {"session_id": session_id}
+        if client_id:
+            query["client_id"] = client_id
+
         if self.is_mongo and self.chat_collection is not None:
             try:
-                res = self.chat_collection.delete_one({"session_id": session_id})
+                res = self.chat_collection.delete_one(query)
                 if res.deleted_count > 0:
                     deleted = True
             except Exception as e:
                 print(f"[Storage] Warning: MongoDB delete session failed: {e}")
 
-        if session_id in self.memory_store:
+        doc = self.memory_store.get(session_id)
+        if doc and (not client_id or doc.get("client_id") == client_id):
             del self.memory_store[session_id]
             deleted = True
         return deleted
 
-    def clear_all(self) -> int:
-        """Clear all chat sessions across MongoDB and in-memory fallback."""
+    def clear_all(self, client_id: Optional[str] = None) -> int:
+        """Clear chat sessions for the given client across MongoDB and in-memory fallback."""
+        if not client_id:
+            return 0
+
         count = 0
         if self.is_mongo and self.chat_collection is not None:
             try:
-                res = self.chat_collection.delete_many({})
+                res = self.chat_collection.delete_many({"client_id": client_id})
                 count = res.deleted_count
             except Exception as e:
                 print(f"[Storage] Warning: MongoDB clear failed: {e}")
-        self.memory_store.clear()
-        return count
 
-    def list_sessions(self) -> List[Dict[str, Any]]:
+        to_delete = [
+            sid for sid, data in self.memory_store.items()
+            if data.get("client_id") == client_id
+        ]
+        for sid in to_delete:
+            del self.memory_store[sid]
+        return max(count, len(to_delete))
+
+    def list_sessions(self, client_id: Optional[str] = None) -> List[Dict[str, Any]]:
+        if not client_id:
+            return []
+
         sessions = []
         if self.is_mongo and self.chat_collection is not None:
             try:
                 cursor = self.chat_collection.find(
-                    {},
+                    {"client_id": client_id},
                     {"_id": 0, "session_id": 1, "topic": 1, "title": 1, "created_at": 1, "messages": {"$slice": 1}},
                 ).sort("created_at", -1)
                 for doc in cursor:
@@ -200,6 +237,8 @@ class ResilientStorage:
             key=lambda item: item[1].get("created_at") or datetime.min,
             reverse=True,
         ):
+            if data.get("client_id") != client_id:
+                continue
             created_at = data.get("created_at")
             created_at_str = (
                 created_at.isoformat()

@@ -2,7 +2,7 @@ import io
 import re
 from datetime import datetime
 from typing import Optional
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Header
 from fastapi.responses import StreamingResponse
 
 from core.config import settings
@@ -32,15 +32,18 @@ def health_check():
 
 
 @router.post("/chat", response_model=ChatResponse)
-def chat(req: ChatRequest):
+def chat(
+    req: ChatRequest,
+    x_client_id: Optional[str] = Header(default=None, alias="X-Client-ID"),
+):
     """Handle conversational chat requests with multi-source knowledge retrieval and session memory."""
     if not req.message or not req.message.strip():
         raise HTTPException(status_code=400, detail="Message cannot be empty")
 
-    session_id = storage.create_session(req.session_id)
+    session_id = storage.create_session(req.session_id, client_id=x_client_id)
 
     # 1. Fetch previous session history BEFORE appending this turn (to avoid duplicates)
-    session_data = storage.get_session(session_id)
+    session_data = storage.get_session(session_id, client_id=x_client_id)
     history_messages = session_data.get("messages", []) if session_data else []
 
     # 2. Multi-Source Knowledge Retrieval
@@ -73,7 +76,7 @@ def chat(req: ChatRequest):
     )
 
     # 4. Save User Message to Storage
-    storage.save_message(session_id, "user", req.message)
+    storage.save_message(session_id, "user", req.message, client_id=x_client_id)
 
     # 5. Generate LLM Reply
     try:
@@ -89,14 +92,17 @@ def chat(req: ChatRequest):
         )
 
     # 6. Save Assistant Response to Storage
-    storage.save_message(session_id, "assistant", reply)
+    storage.save_message(session_id, "assistant", reply, client_id=x_client_id)
     return ChatResponse(reply=reply, session_id=session_id)
 
 
 @router.get("/history/{session_id}")
-def get_history(session_id: str):
+def get_history(
+    session_id: str,
+    x_client_id: Optional[str] = Header(default=None, alias="X-Client-ID"),
+):
     """Retrieve full message history for a given session."""
-    session = storage.get_session(session_id)
+    session = storage.get_session(session_id, client_id=x_client_id)
     if not session:
         return {"session_id": session_id, "messages": [], "error": "Session not found"}
 
@@ -131,25 +137,32 @@ def get_history(session_id: str):
 
 
 @router.delete("/history/{session_id}")
-def reset_history(session_id: str):
+def reset_history(
+    session_id: str,
+    x_client_id: Optional[str] = Header(default=None, alias="X-Client-ID"),
+):
     """Delete a session from storage."""
-    deleted = storage.delete_session(session_id)
+    deleted = storage.delete_session(session_id, client_id=x_client_id)
     if not deleted:
         return {"message": "Session already cleared or not found"}
     return {"message": "Chat history cleared"}
 
 
 @router.get("/sessions")
-def list_sessions():
-    """List all available conversation sessions."""
-    return storage.list_sessions()
+def list_sessions(
+    x_client_id: Optional[str] = Header(default=None, alias="X-Client-ID"),
+):
+    """List conversation sessions belonging to this browser client."""
+    return storage.list_sessions(client_id=x_client_id)
 
 
 @router.delete("/sessions")
 @router.post("/sessions/clear")
-def clear_all_sessions():
-    """Clear all chat history from MongoDB Atlas and memory store."""
-    count = storage.clear_all()
+def clear_all_sessions(
+    x_client_id: Optional[str] = Header(default=None, alias="X-Client-ID"),
+):
+    """Clear chat history for this browser client from MongoDB Atlas and memory store."""
+    count = storage.clear_all(client_id=x_client_id)
     return {"status": "success", "message": f"Cleared {count} sessions from database"}
 
 

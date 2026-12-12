@@ -1,6 +1,26 @@
 import axios from "axios";
 
 const API_BASE = process.env.REACT_APP_API_BASE || "http://localhost:8000";
+const CLIENT_ID_KEY = "aerix_client_id";
+
+function getClientId() {
+  let id = localStorage.getItem(CLIENT_ID_KEY);
+  if (!id) {
+    id =
+      typeof crypto !== "undefined" && crypto.randomUUID
+        ? crypto.randomUUID()
+        : `${Date.now()}-${Math.random().toString(36).slice(2, 11)}`;
+    localStorage.setItem(CLIENT_ID_KEY, id);
+  }
+  return id;
+}
+
+const api = axios.create({ baseURL: API_BASE });
+api.interceptors.request.use((config) => {
+  config.headers = config.headers || {};
+  config.headers["X-Client-ID"] = getClientId();
+  return config;
+});
 
 export const sendMessage = async (message, sessionId, language = null, voiceMode = false) => {
   const payload = {
@@ -13,21 +33,21 @@ export const sendMessage = async (message, sessionId, language = null, voiceMode
   if (voiceMode) {
     payload.voice_mode = true;
   }
-  const res = await axios.post(`${API_BASE}/chat`, payload);
+  const res = await api.post("/chat", payload);
   return res.data;
 };
 
 export const getHistory = async (sessionId) => {
-  const res = await axios.get(`${API_BASE}/history/${sessionId}`);
+  const res = await api.get(`/history/${sessionId}`);
   return res.data;
 };
 
 export const resetHistory = async (sessionId) => {
-  await axios.delete(`${API_BASE}/history/${sessionId}`);
+  await api.delete(`/history/${sessionId}`);
 };
 
 export const getSessions = async () => {
-  const res = await axios.get(`${API_BASE}/sessions`);
+  const res = await api.get("/sessions");
   return res.data;
 };
 
