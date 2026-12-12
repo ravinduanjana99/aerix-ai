@@ -7,21 +7,23 @@ nav {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 14px 6vw;
+  padding: 12px 6vw;
   color: var(--text-main);
   font-weight: 400;
   font-family: var(--font-inter);
   box-sizing: border-box;
-  background: rgba(9, 9, 11, 0.92);
+  background: rgba(4, 4, 6, 0.82);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border-hairline);
 }
 
 nav h2 {
   font-family: var(--font-audiowide);
-  font-size: 1.35rem;
+  font-size: 1.2rem;
   color: var(--brand-red);
   margin: 0;
-  letter-spacing: 0.4px;
+  letter-spacing: 0.3px;
 }
 
 nav h2 span {
@@ -40,8 +42,8 @@ nav a,
   background: transparent;
   border: none;
   color: var(--text-muted);
-  margin-left: 24px;
-  font-size: 13.5px;
+  margin-left: 22px;
+  font-size: 13px;
   font-family: var(--font-inter);
   text-decoration: none;
   cursor: pointer;
@@ -55,14 +57,14 @@ nav a:hover,
 }
 
 .nav-3d-pill {
-  padding: 6px 12px;
-  background: transparent !important;
+  padding: 5px 11px;
+  background: rgba(255, 255, 255, 0.03) !important;
   border: 1px solid var(--border-hairline) !important;
-  border-radius: 8px;
+  border-radius: 7px;
   color: var(--text-muted) !important;
-  font-size: 13px !important;
-  font-weight: 400 !important;
-  transition: border-color 0.15s ease, color 0.15s ease !important;
+  font-size: 12.5px !important;
+  font-weight: 500 !important;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease !important;
 }
 
 .nav-3d-pill:hover {
@@ -73,18 +75,19 @@ nav a:hover,
 
 /* Chat CTA button style */
 .nav-links a[href="/chat"] {
-  background: var(--brand-red);
-  border: 1px solid var(--brand-red);
+  background: rgba(255, 51, 68, 0.14);
+  border: 1px solid var(--brand-red-border);
   color: #ffffff;
-  padding: 6px 14px;
-  border-radius: 8px;
+  padding: 5px 13px;
+  border-radius: 7px;
+  font-size: 12.5px;
   font-weight: 500;
   transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
 .nav-links a[href="/chat"]:hover {
-  background: var(--brand-red-hover);
-  border-color: var(--brand-red-hover);
+  background: var(--brand-red);
+  border-color: var(--brand-red);
   color: #ffffff;
 }
 

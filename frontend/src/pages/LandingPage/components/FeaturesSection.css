@@ -1,85 +1,86 @@
 .features-section {
-  margin-bottom: 112px;
+  margin-bottom: 84px;
 }
 
 .section-title {
   font-family: var(--font-inter);
-  font-size: clamp(1.65rem, 3vw, 2.2rem);
-  font-weight: 600;
-  letter-spacing: -0.02em;
+  font-size: clamp(1.35rem, 2.3vw, 1.85rem);
+  font-weight: 500;
+  letter-spacing: -0.025em;
   color: #ffffff;
   text-align: center;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }
 
 .section-title.brand-red {
   font-family: var(--font-inter);
-  font-weight: 600;
+  font-weight: 500;
   color: #ffffff;
   display: inline-block;
-  margin-bottom: 16px;
+  margin-bottom: 12px;
 }
 
 .features-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 16px;
-  margin-top: 36px;
+  gap: 14px;
+  margin-top: 28px;
 }
 
 .feature-card {
-  background: var(--surface-elevated);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, rgba(10, 10, 14, 0.92) 100%);
   border: 1px solid var(--border-hairline);
-  border-radius: 12px;
-  padding: 28px 24px;
+  border-radius: 10px;
+  padding: 22px 20px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   text-align: left;
-  transition: border-color 0.15s ease, background-color 0.15s ease;
+  transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
 }
 
 .feature-card:hover {
-  background: var(--surface-hover);
-  border-color: var(--border-hover);
+  background: linear-gradient(180deg, rgba(255, 51, 68, 0.1) 0%, rgba(10, 10, 14, 0.96) 100%);
+  border-color: var(--brand-red-border);
+  box-shadow: 0 8px 32px rgba(255, 51, 68, 0.1);
 }
 
 .feature-card h3 {
   font-family: var(--font-inter);
-  font-size: 1.05rem;
+  font-size: 0.94rem;
   font-weight: 500;
   color: #ffffff;
-  margin-bottom: 10px;
-  letter-spacing: -0.01em;
+  margin-bottom: 6px;
+  letter-spacing: -0.015em;
 }
 
 .card-icon {
-  width: 28px;
-  height: 28px;
+  width: 22px;
+  height: 22px;
   color: var(--brand-red);
-  margin-bottom: 16px;
+  margin-bottom: 12px;
 }
 
 .feature-card p {
   font-family: var(--font-inter);
-  font-size: 0.9rem;
-  line-height: 1.65;
+  font-size: 0.82rem;
+  line-height: 1.6;
   color: var(--text-muted);
   font-weight: 400;
 }
 
 @media (max-width: 768px) {
   .features-section {
-    margin-bottom: 44px;
+    margin-bottom: 48px;
   }
 
   .features-grid {
     grid-template-columns: 1fr;
-    gap: 12px;
-    margin-top: 24px;
+    gap: 10px;
+    margin-top: 20px;
   }
 
   .feature-card {
-    padding: 22px 18px;
+    padding: 18px 16px;
   }
 }

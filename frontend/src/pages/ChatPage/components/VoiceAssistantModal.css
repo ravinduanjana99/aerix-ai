@@ -23,15 +23,16 @@
 /* ================================================== */
 .voice-modal-card {
   width: 100%;
-  max-width: 420px;
-  min-height: 440px;
-  background: var(--surface-elevated);
+  max-width: 400px;
+  min-height: 410px;
+  background: linear-gradient(180deg, rgba(255, 51, 68, 0.08) 0%, #0a0a0e 36%, #060609 100%);
   border: 1px solid var(--border-hairline);
-  border-radius: 16px;
+  border-radius: 12px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.75);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 20px 22px;
+  padding: 18px 20px;
   box-sizing: border-box;
   position: relative;
   overflow: hidden;

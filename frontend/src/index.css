@@ -7,31 +7,31 @@
    2. GLOBAL CSS VARIABLES (Design System Tokens)
    ========================================================================== */
 :root {
-  --bg-color-dark: #09090b;
-  --bg-color-black: #09090b;
-  --surface-elevated: #111113;
-  --surface-hover: #18181b;
-  --border-hairline: rgba(255, 255, 255, 0.08);
-  --border-hover: rgba(255, 255, 255, 0.16);
+  --bg-color-dark: #040406;
+  --bg-color-black: #040406;
+  --surface-elevated: #0a0a0e;
+  --surface-hover: #111116;
+  --border-hairline: rgba(255, 255, 255, 0.07);
+  --border-hover: rgba(255, 255, 255, 0.15);
   
   /* Typography Tokens */
   --font-inter: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-audiowide: 'Audiowide', cursive;
   --font-mono: 'JetBrains Mono', 'Fira Code', Menlo, Monaco, Consolas, monospace;
 
-  /* Text Tokens - High Contrast, Legible & Crisp */
-  --text-main: #f4f4f5;
+  /* Text Tokens - Refined, High Contrast & Compact */
+  --text-main: #ededf0;
   --text-light: #ffffff;
-  --text-muted: #a1a1aa;
-  --text-dim: #71717a;
+  --text-muted: #8a8f98;
+  --text-dim: #5c6068;
   
-  /* Brand Red Accent System - Subtle & Flat */
+  /* Brand Crimson Accent System - Atmospheric & Refined */
   --brand-red: #ff3344;
   --brand-red-hover: #e62939;
   --brand-red-light: #ff6b7a;
   --brand-red-subtle: rgba(255, 51, 68, 0.1);
-  --brand-red-border: rgba(255, 51, 68, 0.25);
-  --brand-red-glow: none;
+  --brand-red-border: rgba(255, 51, 68, 0.28);
+  --brand-red-glow: 0 0 28px rgba(255, 51, 68, 0.22);
 }
 
 /* ==========================================================================
@@ -88,8 +88,9 @@ body {
   background-color: var(--bg-color-dark);
   color: var(--text-main);
   font-family: var(--font-inter);
-  font-weight: 350;
-  line-height: 1.65;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.55;
   letter-spacing: -0.01em;
   overflow-x: hidden;
   overflow-y: auto;

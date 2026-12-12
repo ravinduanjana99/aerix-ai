@@ -6,9 +6,9 @@
   justify-content: center;
   text-align: center;
   width: 100%;
-  max-width: 1200px;
+  max-width: 920px;
   margin: 0 auto;
-  padding: 48px 20px 36px;
+  padding: 36px 20px 28px;
   border-top: 1px solid var(--border-hairline);
   position: relative;
   z-index: 10;
@@ -17,10 +17,10 @@
 /* Footer Logo Styling */
 .footer-logo {
   font-family: var(--font-audiowide);
-  font-size: 1.6rem;
+  font-size: 1.35rem;
   font-weight: 400;
   color: var(--brand-red);
-  margin-bottom: 16px;
+  margin-bottom: 12px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -29,7 +29,7 @@
 
 .footer-logo span {
   font-family: var(--font-audiowide);
-  font-size: 1.6rem;
+  font-size: 1.35rem;
   color: var(--text-light);
   opacity: 0.85;
 }
@@ -37,13 +37,13 @@
 /* Disclaimer Text */
 .disclaimer {
   font-family: var(--font-inter);
-  max-width: 640px;
+  max-width: 560px;
   width: 100%;
-  font-size: 12.5px;
+  font-size: 12px;
   line-height: 1.6;
   color: var(--text-dim);
   font-weight: 400;
-  margin: 0 auto 24px auto;
+  margin: 0 auto 20px auto;
   text-align: center;
 }
 
@@ -59,20 +59,20 @@
 
 .badge {
   font-family: var(--font-inter);
-  font-size: 0.72rem;
+  font-size: 0.68rem;
   font-weight: 500;
   letter-spacing: 0.04em;
   color: var(--text-muted);
-  background: var(--surface-elevated);
+  background: rgba(255, 255, 255, 0.03);
   border: 1px solid var(--border-hairline);
-  padding: 5px 12px;
+  padding: 4px 10px;
   border-radius: 6px;
   text-transform: uppercase;
   transition: border-color 0.15s ease, color 0.15s ease;
 }
 
 .badge:hover {
-  border-color: var(--border-hover);
+  border-color: var(--brand-red-border);
   color: var(--text-light);
 }
 

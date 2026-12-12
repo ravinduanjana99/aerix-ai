@@ -8,36 +8,37 @@
   align-items: center;
   justify-content: center;
   width: 100%;
-  max-width: 860px;
+  max-width: 780px;
   margin: 0 auto;
-  padding: 0 24px 60px 24px;
+  padding: 0 24px 48px 24px;
   box-sizing: border-box;
   text-align: center;
   position: relative;
-  animation: fadeInWelcome 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  background: radial-gradient(ellipse 75% 48% at 50% 38%, rgba(255, 51, 68, 0.12) 0%, rgba(4, 4, 6, 0) 72%);
+  animation: fadeInWelcome 0.4s ease forwards;
 }
 
 /* ================================================== */
 /* HERO SECTION (TITLE & SUBTITLE)                    */
 /* ================================================== */
 .welcome-hero {
-  margin-bottom: 32px;
+  margin-bottom: 24px;
 }
 
 .welcome-title {
-  font-size: clamp(2.1rem, 4.2vw, 3rem);
+  font-size: clamp(1.55rem, 3vw, 2.2rem);
   font-weight: 500;
   color: #ffffff;
-  margin: 0 0 8px 0;
-  letter-spacing: -0.02em;
+  margin: 0 0 6px 0;
+  letter-spacing: -0.025em;
   font-family: var(--font-inter);
 }
 
 .welcome-subtitle {
-  font-size: 1rem;
+  font-size: 0.86rem;
   color: var(--text-muted);
   margin: 0;
-  font-weight: 350;
+  font-weight: 400;
   letter-spacing: 0;
   font-family: var(--font-inter);
 }
@@ -61,21 +62,21 @@
 }
 
 .chip-btn {
-  background: var(--surface-elevated);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, rgba(10, 10, 14, 0.9) 100%);
   border: 1px solid var(--border-hairline);
   color: var(--text-muted);
-  padding: 7px 14px;
-  border-radius: 8px;
-  font-size: 0.82rem;
+  padding: 6px 12px;
+  border-radius: 7px;
+  font-size: 0.78rem;
   font-weight: 400;
   font-family: var(--font-inter);
   cursor: pointer;
-  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
 }
 
 .chip-btn:hover {
-  background: var(--surface-hover);
-  border-color: var(--border-hover);
+  background: linear-gradient(180deg, rgba(255, 51, 68, 0.1) 0%, rgba(10, 10, 14, 0.95) 100%);
+  border-color: var(--brand-red-border);
   color: #ffffff;
 }
 

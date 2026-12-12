@@ -19,8 +19,10 @@
 /* ================================================== */
 .chat-header {
   width: 100%;
-  height: 56px;
-  background: var(--bg-color-dark);
+  height: 52px;
+  background: rgba(4, 4, 6, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border-hairline);
   display: flex;
   align-items: center;

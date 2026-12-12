@@ -119,11 +119,11 @@
 /* User Message: Clean slate pill */
 .user-bubble {
   background: var(--surface-hover);
-  color: #f4f4f6;
+  color: var(--text-main);
   border: 1px solid var(--border-hairline);
-  border-radius: 12px 12px 4px 12px;
-  padding: 8px 14px;
-  font-size: 13.8px;
+  border-radius: 10px 10px 3px 10px;
+  padding: 7px 13px;
+  font-size: 13px;
   line-height: 1.5;
   width: fit-content;
   max-width: 100%;
@@ -132,7 +132,7 @@
 .user-bubble .message-text p {
   margin: 0;
   white-space: pre-wrap;
-  color: #f4f4f6;
+  color: var(--text-main);
 }
 
 /* Bot Message: Clean borderless typography */
@@ -141,8 +141,8 @@
   background: transparent;
   padding: 0;
   width: 100%;
-  font-size: 14px;
-  line-height: 1.72;
+  font-size: 13.2px;
+  line-height: 1.65;
 }
 
 .bot-bubble .message-text {

@@ -13,11 +13,11 @@
 .input-container {
   display: flex !important;
   flex-direction: column !important;
-  gap: 10px !important;
+  gap: 8px !important;
   background: var(--surface-elevated) !important;
   border: 1px solid var(--border-hairline) !important;
-  border-radius: 12px !important;
-  padding: 10px 14px !important;
+  border-radius: 10px !important;
+  padding: 9px 12px !important;
   width: 100% !important;
   box-sizing: border-box !important;
   transition: border-color 0.15s ease, background-color 0.15s ease;
@@ -155,16 +155,16 @@ img.add-file-icon {
   border: none !important;
   outline: none !important;
   color: #ffffff !important;
-  font-size: 13.8px !important;
+  font-size: 13px !important;
   font-family: 'Inter', sans-serif !important;
   box-shadow: none !important;
-  padding: 4px 0 !important;
+  padding: 3px 0 !important;
   margin: 0 !important;
 }
 
 .chat-input-field::placeholder {
-  font-size: 13.5px !important;
-  color: #71717a !important;
+  font-size: 12.8px !important;
+  color: var(--text-dim) !important;
   font-weight: 400 !important;
 }
 

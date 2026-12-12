@@ -70,11 +70,11 @@
 
 .sidebar-logo {
   font-family: var(--font-audiowide);
-  font-size: 1.3rem;
+  font-size: 1.15rem;
   font-weight: 400;
   color: var(--brand-red);
   margin: 0;
-  letter-spacing: -0.3px;
+  letter-spacing: -0.2px;
 }
 
 .sidebar-logo span {
@@ -113,11 +113,13 @@
 .new-chat-btn {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   width: 100%;
-  padding: 10px 14px;
-  background: rgba(255, 255, 255, 0.06);
-  border: none;
+  padding: 8px 12px;
+  background: linear-gradient(180deg, rgba(255, 51, 68, 0.14) 0%, rgba(255, 51, 68, 0.05) 100%);
+  border: 1px solid var(--brand-red-border);
+  border-radius: 7px;
+  font-size: 12.5px;
   border-radius: 8px;
   color: #ffffff;
   font-size: 12px;

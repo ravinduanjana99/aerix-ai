@@ -21,8 +21,10 @@
 /* ================================================== */
 .studio-top-header {
   width: 100%;
-  height: 56px;
-  background: var(--bg-color-dark);
+  height: 52px;
+  background: rgba(4, 4, 6, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border-hairline);
   display: flex;
   align-items: center;
@@ -198,11 +200,11 @@
 }
 
 .studio-empty-title {
-  margin: 0 0 8px 0;
+  margin: 0 0 6px 0;
   font-family: var(--font-audiowide, 'Audiowide', cursive);
-  font-size: 1.55rem;
+  font-size: 1.25rem;
   font-weight: 400;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
   color: var(--brand-red, #ff3344);
 }
 
@@ -285,11 +287,11 @@
 .studio-prompt-bar {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   background: var(--surface-elevated);
   border: 1px solid var(--border-hairline);
-  border-radius: 12px;
-  padding: 8px 10px 8px 16px;
+  border-radius: 10px;
+  padding: 7px 9px 7px 14px;
   transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
@@ -308,7 +310,7 @@
   border: none;
   outline: none;
   color: #f4f4f5;
-  font-size: 13.5px;
+  font-size: 13px;
   font-family: inherit;
   line-height: 1.5;
 }
