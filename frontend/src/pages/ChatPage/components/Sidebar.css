@@ -1,6 +1,7 @@
 .sidebar {
   width: 260px;
   height: 100vh;
+  height: 100dvh;
   margin: 0;
   background: var(--bg-color-dark);
   border-right: 1px solid var(--border-hairline);

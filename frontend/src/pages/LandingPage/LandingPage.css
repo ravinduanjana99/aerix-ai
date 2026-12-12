@@ -153,8 +153,8 @@ html, body {
   }
 
   .main-wrapper {
-    padding: 100px 20px 40px !important;
-    min-height: 100vh !important;
+    padding: 84px 18px 28px !important;
+    min-height: 100dvh !important;
     height: auto !important;
     overflow: visible !important;
   }
